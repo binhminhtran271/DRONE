@@ -1,0 +1,32 @@
+# Tham số ArduPilot cho bộ PID tự xây dựng (pid_control/SOLUTION.md)
+# Nạp một lần bằng:  ros2 run drone_control pid_setup_sitl
+# hoặc bằng MAVProxy: param load x500_pid.parm  rồi  reboot
+
+# Bật Lua scripting (cần reboot) → chạy scripts/pid_passthrough.lua
+SCR_ENABLE        1
+
+# RC override hết hạn sau 0.5 s nếu ROS ngừng gửi → ArduPilot lấy lại quyền nhanh
+RC_OVERRIDE_TIME  0.5
+
+# ArduPilot chỉ nhận RC_CHANNELS_OVERRIDE từ sysid GCS. MAVROS mặc định sysid = 1.
+# ArduPilot ≤ 4.6 (SITL hiện tại là 4.6.3): chỉ có SYSID_MYGCS, dùng dòng này
+SYSID_MYGCS       1
+# ArduPilot ≥ 4.7: tham số đổi tên. Bỏ dòng SYSID_MYGCS và dùng 2 dòng dưới
+# (chấp nhận cả dải 1..255, MAVProxy = 255 vẫn là GCS)
+# MAV_GCS_SYSID     1
+# MAV_GCS_SYSID_HI  255
+
+# Mức stream nền 4 Hz. MAVProxy được đặt "set streamrate -1" (~/.mavproxy/mavinit.scr)
+# để không xóa tần số bản tin mà node đặt. Node tự tăng các bản tin cần lên 50–100 Hz.
+SR0_RAW_SENS      4
+SR0_EXT_STAT      4
+SR0_RC_CHAN       4
+SR0_POSITION      4
+SR0_EXTRA1        4
+SR0_EXTRA2        4
+SR0_EXTRA3        4
+
+# Crash check vẫn bật. Node gửi setpoint (vị trí + vận tốc thật) cho ArduPilot
+# trong pha PID nên sai số góc của ArduPilot nhỏ. Nếu vẫn bị disarm do crash check
+# thì đặt 0 (chỉ trong SITL).
+FS_CRASH_CHECK    1
